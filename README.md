@@ -1,25 +1,18 @@
-# Vampire Donation Widget
+# Vampire Donation Widget («Кровь»)
 
-Готовый виджет прогресса донатов в стиле вампирского алтаря.
+OBS-донат-бар с несколькими вариантами подключения DonationAlerts.
 
-## Ссылка для OBS
+## Текущая версия
 
-https://charmeeck.github.io/vampire-donation-widget/
+Старые установки продолжают работать со старой прямой OAuth-схемой и Worker sparkling-rice-c3e1.
 
-В OBS добавьте источник **Браузер** и укажите эту ссылку.
+Новая серверная схема по образцу «Сумерек» находится в отдельном backend-проекте:
+- Панель подключения: https://charmeeck.github.io/vampire-donation-widget/admin.html
+- Инструкция владельца: docs/VAMPIRE_INSTALL_RU.md
+- Публичный виджет для личной ссылки: https://charmeeck.github.io/vampire-donation-widget/?key=...
 
-Рекомендуемый размер: **1672 × 941**.
+## Важно
 
-## Подключение DonationAlerts
+Не заменяй существующий Worker sparkling-rice-c3e1 и не меняй старые URL стримеров. Новый backend разворачивается отдельно как vampire-donations, с собственной D1-базой, Durable Object и OAuth-приложением DonationAlerts.
 
-1. Откройте:
-   https://charmeeck.github.io/vampire-donation-widget/setup.html
-2. Укажите стартовую сумму и цель.
-3. Нажмите **«Подключить DonationAlerts»**.
-4. После авторизации используйте основную ссылку выше как источник браузера OBS.
-
-Виджет получает новые донаты через DonationAlerts и обновляет сумму и заполнение нижней колбы.
-
-## Cloudflare Worker
-
-Worker используется для безопасного проксирования необходимых запросов DonationAlerts из браузера.
+Секреты и OAuth-токены никогда не размещаются в GitHub или в OBS.
