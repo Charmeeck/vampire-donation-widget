@@ -18,7 +18,7 @@ tag = "v1"
 new_sqlite_classes = ["DonationAlertsListener"]
 
 [vars]
-DA_CLIENT_ID = "PASTE_YOUR_NEW_DONATIONALERTS_CLIENT_ID_HERE"
+DA_CLIENT_ID = "24160"
 WORKER_BASE_URL = "https://vampire-donations.charmwizard.workers.dev"
 ALLOWED_ORIGIN = "https://charmeeck.github.io"
 ADMIN_PAGE_URL = "https://charmeeck.github.io/vampire-donation-widget/admin.html"
