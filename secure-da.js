@@ -30,7 +30,7 @@
   }
 
   if (!workerBase) { report('Не задан адрес Worker в config.js.', true); return; }
-  if (!widgetKey) { report('Не найден параметр ?key= в URL источника OBS.', true); return; }
+  if (!widgetKey) return; // Legacy no-key OBS links continue using the original OAuth client.
   if (!window.VampireWidget || typeof window.VampireWidget.getState !== 'function' || typeof window.VampireWidget.setBaseline !== 'function') {
     report('Мост загружен, но интерфейс window.VampireWidget не найден. Проверь основную страницу виджета.', true);
     return;
