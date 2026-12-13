@@ -98,10 +98,66 @@ html,body{margin:0;width:1672px;height:941px;background:transparent;overflow:hid
   if(stateText){
     try{
       const parsed=JSON.parse(stateText);
-      if(parsed&&parsed.version===1)callbackState=parsed;
+      if(parsed&&(parsed.version===1||parsed.version===2))callbackState=parsed;
     }catch(e){}
   }
   const returnedToken=hash.get('access_token');
+
+  // External-browser OAuth callback: exchange the token for a short-lived
+  // one-time code, then show that code so it can be entered in OBS.
+  if(returnedToken&&callbackState&&callbackState.mode==='external-handoff'){
+    try{history.replaceState({},'',location.pathname+location.search);}catch(e){}
+    const stage=document.getElementById('stage');
+    if(stage)stage.style.display='none';
+    document.body.style.cssText='margin:0;min-height:100vh;padding:24px;display:grid;place-items:center;background:#09090b;color:#eee;font:16px Arial,sans-serif;overflow:auto;width:auto;height:auto';
+    const panel=document.createElement('main');
+    panel.style.cssText='width:min(100%,650px);padding:28px;background:#17171b;border:1px solid #555;border-radius:16px;box-sizing:border-box';
+    const heading=document.createElement('h1');
+    heading.textContent='🩸 Авторизация прошла';
+    heading.style.color='#ed3543';
+    const info=document.createElement('p');
+    info.textContent='Аккаунт DonationAlerts проверяется. Не закрывай эту страницу.';
+    info.style.lineHeight='1.5';
+    const status=document.createElement('p');
+    status.style.cssText='color:#f5c5c8;white-space:pre-wrap;line-height:1.5';
+    panel.append(heading,info,status);
+    document.body.appendChild(panel);
+    (async()=>{
+      try{
+        const handoffProxy=String(callbackState.proxy||CFG.PROXY_URL||'').trim().replace(/\\/+$/,'');
+        if(!handoffProxy.startsWith('https://'))throw new Error('В ссылке не найден адрес Cloudflare Worker.');
+        const response=await fetch(handoffProxy+'/auth-handoff/create',{
+          method:'POST',
+          headers:{'Authorization':'Bearer '+returnedToken,'Content-Type':'application/json'},
+          body:JSON.stringify({current:callbackState.current,goal:callbackState.goal})
+        });
+        const responseText=await response.text();
+        let data={};
+        try{data=JSON.parse(responseText);}catch(e){}
+        if(!response.ok)throw new Error(data.error||data.message||('Worker HTTP '+response.status));
+        if(!data.code)throw new Error('Worker не вернул код подключения.');
+        info.textContent='Аккаунт '+(data.user_name||'DonationAlerts')+' успешно подтверждён.';
+        status.textContent='Введи этот одноразовый код в окне взаимодействия OBS. Код действует 5 минут и может быть использован только один раз.';
+        const code=document.createElement('div');
+        code.textContent=data.code;
+        code.style.cssText='margin:20px 0;padding:18px;border-radius:10px;background:#09090d;color:#fff;text-align:center;font:bold 26px monospace;letter-spacing:3px;overflow-wrap:anywhere;user-select:all';
+        const copy=document.createElement('button');
+        copy.type='button';
+        copy.textContent='Скопировать код';
+        copy.style.cssText='padding:12px 18px;border:0;border-radius:8px;background:#971722;color:#fff;font-weight:bold;cursor:pointer';
+        copy.addEventListener('click',async()=>{
+          try{await navigator.clipboard.writeText(data.code);copy.textContent='Код скопирован';}
+          catch(e){status.textContent='Выдели код мышью и скопируй его сочетанием Ctrl+C.';}
+        });
+        panel.append(code,copy);
+      }catch(error){
+        info.textContent='Не удалось создать код передачи авторизации.';
+        status.textContent=(error.message||String(error))+'\\nВернись в OBS и попробуй снова подготовить внешнюю ссылку.';
+      }
+    })();
+    return;
+  }
+
   if(returnedToken)writeStore('vampire_access_token',returnedToken);
 
   if(callbackState){
