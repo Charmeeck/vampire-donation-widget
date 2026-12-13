@@ -54,6 +54,76 @@ export default {
       });
     }
 
+    // Short-lived one-time handoff for authorizing in a normal desktop browser
+    // and finishing the connection inside the OBS Browser Source.
+    if (url.pathname === "/auth-handoff/create") {
+      if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
+      if (!env.VAMPIRE_KV) return json({ error: "VAMPIRE_KV binding is not configured" }, 503, origin);
+
+      const auth = request.headers.get("Authorization") || "";
+      if (!/^Bearer\\s+\\S+$/i.test(auth)) {
+        return json({ error: "A DonationAlerts access token is required" }, 401, origin);
+      }
+
+      try {
+        // Validate the token with DonationAlerts before creating a transfer code.
+        const user = await daUser(request);
+        const bytes = new Uint8Array(12);
+        crypto.getRandomValues(bytes);
+        const code = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+        const handoff = {
+          accessToken: auth.replace(/^Bearer\\s+/i, ""),
+          userId: String(user.id),
+          userName: user.name || user.code || "DonationAlerts user",
+          createdAt: new Date().toISOString()
+        };
+
+        // This token is held only briefly and removed on first successful redemption.
+        await env.VAMPIRE_KV.put(
+          "auth-handoff:" + code,
+          JSON.stringify(handoff),
+          { expirationTtl: 300 }
+        );
+
+        return json({
+          code,
+          user_name: handoff.userName,
+          expires_in: 300
+        }, 200, origin);
+      } catch (e) {
+        return json({ error: e.message || "Could not validate DonationAlerts token" }, 401, origin);
+      }
+    }
+
+    if (url.pathname === "/auth-handoff/redeem") {
+      if (request.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
+      if (!env.VAMPIRE_KV) return json({ error: "VAMPIRE_KV binding is not configured" }, 503, origin);
+
+      try {
+        const body = await request.json();
+        const code = String(body.code || "").replace(/[^a-f0-9]/gi, "").toUpperCase();
+        if (!/^[A-F0-9]{24}$/.test(code)) {
+          return json({ error: "Invalid handoff code" }, 400, origin);
+        }
+
+        const key = "auth-handoff:" + code;
+        const saved = await env.VAMPIRE_KV.get(key, "json");
+        if (!saved || !saved.accessToken) {
+          return json({ error: "Code expired, already used, or not found" }, 404, origin);
+        }
+
+        // Consume before returning the token to the OBS setup page.
+        await env.VAMPIRE_KV.delete(key);
+        return json({
+          access_token: saved.accessToken,
+          user_id: saved.userId,
+          user_name: saved.userName
+        }, 200, origin);
+      } catch (e) {
+        return json({ error: e.message || "Handoff redemption failed" }, 400, origin);
+      }
+    }
+
     // Public read-only state for the main widget. The streamer ID is public,
     // while writes remain protected by DonationAlerts OAuth.
     if (url.pathname === "/public-state") {
