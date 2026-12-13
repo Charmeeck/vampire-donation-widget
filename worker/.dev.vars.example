@@ -1,0 +1,4 @@
+# Local development only. Never commit real values.
+DA_CLIENT_SECRET=
+APP_ENCRYPTION_KEY=
+INTERNAL_SECRET=
