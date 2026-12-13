@@ -66,7 +66,7 @@ Cloudflare → Workers & Pages → Create → Workers → Connect to Git.
 Файл admin-config.js уже содержит предполагаемый адрес:
 https://vampire-donations.charmwizard.workers.dev.
 
-Если Cloudflare выдаст другой адрес, замени URL в admin-config.js и worker/wrangler.toml (WORKER_BASE_URL), затем отправь изменения в GitHub.
+Если Cloudflare выдаст другой адрес, замени URL в admin-config.js и worker/wrangler.toml (WORKER_BASE_URL), затем отправь изменения в GitHub. Также обязательно укажи новый адрес в OAuth-приложении DonationAlerts как Callback URL с окончанием /oauth/callback.
 
 ### 7. Проверить сервер
 
