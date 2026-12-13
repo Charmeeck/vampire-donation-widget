@@ -6,149 +6,141 @@
 <title>Vampire Donation Widget — подключение</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:28px;background:#09090b;color:#eee;font:15px Arial,sans-serif;display:flex;justify-content:center}
-.box{width:100%;max-width:760px;padding:24px;background:#17171b;border:1px solid #555;border-radius:14px}
+body{margin:0;padding:24px;background:#09090b;color:#eee;font:15px Arial,sans-serif;display:flex;justify-content:center}
+.box{width:100%;max-width:780px;padding:24px;background:#17171b;border:1px solid #555;border-radius:14px}
 h1{margin:0 0 10px;color:#e62b32;font-size:25px}
+h2{margin:26px 0 8px;color:#f07880;font-size:18px}
 p{line-height:1.5;color:#ccc}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
 .full{grid-column:1/-1}
 label{display:block;margin-bottom:6px;color:#bbb;font-size:14px}
-input{width:100%;padding:11px 12px;border:1px solid #555;border-radius:8px;background:#0e0e12;color:#fff;font-size:16px}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+input,textarea{width:100%;padding:11px 12px;border:1px solid #555;border-radius:8px;background:#0e0e12;color:#fff;font-size:16px}
+textarea{font:13px monospace;resize:vertical;overflow-wrap:anywhere}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 18px;border:0;border-radius:8px;background:#8f1018;color:#fff;font-weight:bold;text-decoration:none;cursor:pointer}
 .btn:hover{background:#a4141d}
 .btn.secondary{background:#2a2a30}
-.status{margin-top:14px;padding:12px;background:#0e0e12;border-radius:8px;color:#ddd;white-space:pre-wrap}
-.muted{color:#999;font-size:13px}
+.status{margin-top:14px;padding:12px;background:#0e0e12;border-radius:8px;color:#ddd;white-space:pre-wrap;line-height:1.5}
 .hint{margin-top:6px;color:#aaa;font-size:13px}
-@media(max-width:560px){body{padding:12px}.box{padding:18px}.grid{grid-template-columns:1fr}.full{grid-column:auto}}
+hr{border:0;border-top:1px solid #39393f;margin:24px 0}
+@media(max-width:560px){body{padding:10px}.box{padding:16px}.grid{grid-template-columns:1fr}.full{grid-column:auto}}
 </style>
 </head>
 <body>
 <main class="box">
 <h1>🩸 Vampire Donation Widget</h1>
-<p><b>Настройка выполняется в одном источнике OBS.</b> Введите текущую сумму и цель. Сначала нажмите «Сохранить настройки», затем подключите DonationAlerts. После авторизации страница вернётся к основному виджету.</p>
+<p>Укажи начальную сумму и цель. Если DonationAlerts не показывает нужный способ входа внутри OBS, используй подключение через обычный браузер — Chrome, Яндекс Браузер или Firefox.</p>
+
 <div class="grid">
   <div><label for="current">Начальная / текущая сумма</label><input id="current" type="number" min="0" step="1" value="0"></div>
   <div><label for="goal">Конечная сумма / цель</label><input id="goal" type="number" min="1" step="1" value="10000"></div>
-  <div class="full"><label for="proxy">Cloudflare Worker URL</label><input id="proxy" type="url" placeholder="https://....workers.dev"><div class="hint">Адрес подставляется автоматически. Для сохранения сумм его указывать не обязательно.</div></div>
+  <div class="full"><label for="proxy">Cloudflare Worker URL</label><input id="proxy" type="url" placeholder="https://....workers.dev"><div class="hint">Адрес подставляется автоматически. Обычно его менять не нужно.</div></div>
 </div>
+
 <div class="row">
   <button class="btn secondary" id="save" type="button">💾 Сохранить настройки</button>
-  <button class="btn" id="connect" type="button">🔗 Подключить DonationAlerts</button>
-  <a class="btn secondary" id="openWidget" href="./">🩸 Открыть виджет</a>
+  <button class="btn" id="connectDirect" type="button">Подключить в этом окне OBS</button>
 </div>
 <div class="status" id="status" role="status">Страница готова.</div>
-<p class="muted">Для автоматической синхронизации нужны разрешения DonationAlerts на просмотр профиля, донатов и подписку на события. Client Secret не требуется.</p>
+
+<hr>
+<h2>Вариант 2. Подключение через обычный браузер</h2>
+<p><b>Этот способ нужен, если в окне OBS нет VK Play Live или другой подходящей кнопки входа.</b></p>
+<p>1. Нажми «Подготовить ссылку».<br>2. Скопируй появившуюся ссылку и открой её в обычном Chrome или Яндекс Браузере.<br>3. Там войди в DonationAlerts и подтверди доступ. После этого появится одноразовый код.<br>4. Вернись в это окно OBS и введи код ниже.</p>
+<div class="row">
+  <button class="btn" id="prepareExternal" type="button">🌐 Подготовить ссылку для браузера</button>
+  <button class="btn secondary" id="copyExternal" type="button">Скопировать ссылку</button>
+</div>
+<label for="externalLink" style="margin-top:12px">Ссылка для открытия в Chrome / Яндекс Браузере</label>
+<textarea id="externalLink" rows="3" readonly></textarea>
+<div class="hint">Если кнопка копирования не сработала: щёлкни по полю ссылки, нажми Ctrl+A, затем Ctrl+C и вставь ссылку в адресную строку обычного браузера.</div>
+
+<div class="grid" style="margin-bottom:0">
+  <div class="full"><label for="handoffCode">Одноразовый код из обычного браузера</label><input id="handoffCode" type="text" inputmode="text" maxlength="24" autocomplete="off" placeholder="Например: 12AB34CD56EF78901234ABCD"></div>
+</div>
+<div class="row">
+  <button class="btn" id="finishExternal" type="button">🔐 Завершить подключение в OBS</button>
+</div>
+<div class="status" id="handoffStatus" role="status">Код появится после авторизации в обычном браузере. Он действует 5 минут и используется один раз.</div>
+<p class="hint">Токен DonationAlerts не нужно копировать, отправлять в чат или кому-либо сообщать. Передача происходит напрямую между страницей авторизации и защищённым Worker по HTTPS.</p>
 </main>
-<script src="config.js?v=20261030-4"></script>
+
+<script src="config.js?v=20261213-1"></script>
 <script>
 (()=>{
   'use strict';
   const cfg=window.VAMPIRE_CONFIG||{};
   const $=id=>document.getElementById(id);
-  const currentInput=$('current');
-  const goalInput=$('goal');
-  const proxyInput=$('proxy');
-  const status=$('status');
-  const openWidget=$('openWidget');
+  const c=$('current'),g=$('goal'),p=$('proxy'),status=$('status');
+  const externalLink=$('externalLink');
+  const handoffStatus=$('handoffStatus');
+  const codeInput=$('handoffCode');
 
-  // OBS/CEF may restrict one of the browser storage APIs. Never let that
-  // stop the page from attaching its buttons.
   function readStore(key){
-    try{const value=window.localStorage.getItem(key);if(value!==null)return value;}catch(e){}
-    try{const value=window.sessionStorage.getItem(key);if(value!==null)return value;}catch(e){}
+    try{const v=window.localStorage.getItem(key);if(v!==null)return v;}catch(e){}
+    try{const v=window.sessionStorage.getItem(key);if(v!==null)return v;}catch(e){}
     return null;
   }
   function writeStore(key,value){
-    let saved=false;
-    try{window.localStorage.setItem(key,String(value));if(window.localStorage.getItem(key)===String(value))saved=true;}catch(e){}
-    try{window.sessionStorage.setItem(key,String(value));if(window.sessionStorage.getItem(key)===String(value))saved=true;}catch(e){}
-    return saved;
+    let ok=false;
+    try{window.localStorage.setItem(key,String(value));if(window.localStorage.getItem(key)===String(value))ok=true;}catch(e){}
+    try{window.sessionStorage.setItem(key,String(value));if(window.sessionStorage.getItem(key)===String(value))ok=true;}catch(e){}
+    return ok;
   }
-  function cleanWorker(value){
-    let result=String(value||'').trim();
-    while(result.endsWith('/'))result=result.slice(0,-1);
-    return result;
+  function removeStore(key){
+    try{window.localStorage.removeItem(key);}catch(e){}
+    try{window.sessionStorage.removeItem(key);}catch(e){}
   }
-  function validAmounts(){
-    const currentText=currentInput.value.trim();
-    const goalText=goalInput.value.trim();
-    const current=Number(currentText);
-    const goal=Number(goalText);
-    if(currentText===''||!Number.isFinite(current)||current<0){
-      throw new Error('Начальная сумма должна быть числом не меньше нуля.');
-    }
-    if(goalText===''||!Number.isFinite(goal)||goal<=0){
-      throw new Error('Цель должна быть числом больше нуля.');
-    }
-    return {current,goal};
+  function workerUrl(){
+    let value=String(p.value||cfg.PROXY_URL||'').trim();
+    while(value.endsWith('/'))value=value.slice(0,-1);
+    if(!value.startsWith('https://'))throw new Error('Не найден адрес Cloudflare Worker. Обнови страницу или проверь поле Worker URL.');
+    return value;
   }
-  function saveValues(){
-    const amounts=validAmounts();
-    const worker=cleanWorker(proxyInput.value||cfg.PROXY_URL||'');
-    const results=[
-      writeStore('vampire_current',amounts.current),
-      writeStore('vampire_goal',amounts.goal)
-    ];
-    if(worker)writeStore('vampire_proxy_url',worker);
-    const next=new URL('./',location.href);
-    next.searchParams.set('current',String(amounts.current));
-    next.searchParams.set('goal',String(amounts.goal));
-    openWidget.href=next.href;
-    return {amounts,worker,stored:results.every(Boolean)};
+  function amounts(){
+    const a=Number(c.value),b=Number(g.value);
+    if(c.value.trim()===''||!Number.isFinite(a)||a<0)throw new Error('Начальная сумма должна быть числом не меньше нуля.');
+    if(g.value.trim()===''||!Number.isFinite(b)||b<=0)throw new Error('Цель должна быть числом больше нуля.');
+    return {current:a,goal:b};
+  }
+  function saveSettings(){
+    const a=amounts();
+    const w=workerUrl();
+    writeStore('vampire_current',a.current);
+    writeStore('vampire_goal',a.goal);
+    writeStore('vampire_proxy_url',w);
+    return {...a,proxy:w};
+  }
+  function buildExternalLink(){
+    const a=saveSettings();
+    const u=new URL('./external-auth.html',location.href);
+    u.searchParams.set('current',String(a.current));
+    u.searchParams.set('goal',String(a.goal));
+    u.searchParams.set('proxy',a.proxy);
+    externalLink.value=u.href;
+    return u.href;
   }
 
-  // Restore previously saved values without assuming localStorage is available.
   const savedCurrent=readStore('vampire_current');
   const savedGoal=readStore('vampire_goal');
-  const savedWorker=readStore('vampire_proxy_url');
-  if(savedCurrent!==null)currentInput.value=savedCurrent;
-  if(savedGoal!==null)goalInput.value=savedGoal;
-  proxyInput.value=savedWorker||cfg.PROXY_URL||'';
-
-  // Keep the launch link synchronized even before the Save button is clicked.
-  function updateWidgetLink(){
-    try{
-      const amounts=validAmounts();
-      const next=new URL('./',location.href);
-      next.searchParams.set('current',String(amounts.current));
-      next.searchParams.set('goal',String(amounts.goal));
-      openWidget.href=next.href;
-    }catch(e){}
-  }
-  currentInput.addEventListener('input',updateWidgetLink);
-  goalInput.addEventListener('input',updateWidgetLink);
-  updateWidgetLink();
+  const savedProxy=readStore('vampire_proxy_url');
+  if(savedCurrent!==null)c.value=savedCurrent;
+  if(savedGoal!==null)g.value=savedGoal;
+  p.value=savedProxy||cfg.PROXY_URL||'';
+  try{buildExternalLink();}catch(e){}
 
   $('save').addEventListener('click',()=>{
     try{
-      const result=saveValues();
-      if(result.stored){
-        status.textContent='Настройки сохранены.\nНачальная сумма: '+result.amounts.current+'\nЦель: '+result.amounts.goal+'\nТеперь нажмите «Открыть виджет» или подключите DonationAlerts.';
-      }else{
-        status.textContent='Браузер не разрешил сохранить данные во внутреннее хранилище.\nСсылка на виджет с введёнными суммами подготовлена — нажмите «Открыть виджет».';
-      }
-    }catch(error){
-      status.textContent=error.message||'Не удалось сохранить настройки.';
-    }
+      const a=saveSettings();
+      status.textContent='Настройки сохранены.\nНачальная сумма: '+a.current+' ₽\nЦель: '+a.goal+' ₽';
+      buildExternalLink();
+    }catch(e){status.textContent=e.message||'Не удалось сохранить настройки.';}
   });
 
-  $('connect').addEventListener('click',()=>{
+  $('connectDirect').addEventListener('click',()=>{
     try{
-      const result=saveValues();
-      const worker=result.worker;
-      if(!worker||!worker.startsWith('https://')){
-        throw new Error('Не найден адрес Cloudflare Worker. Обновите страницу или укажите адрес вида https://....workers.dev');
-      }
-      // OAuth state carries the settings back to the widget even when browser
-      // storage is unavailable during an OBS redirect.
-      const state=JSON.stringify({
-        version:1,
-        current:result.amounts.current,
-        goal:result.amounts.goal,
-        proxy:worker
-      });
+      const a=saveSettings();
+      const state=JSON.stringify({version:1,current:a.current,goal:a.goal,proxy:a.proxy});
       const auth=new URL('https://www.donationalerts.com/oauth/authorize');
       auth.searchParams.set('client_id',String(cfg.CLIENT_ID||'21478'));
       auth.searchParams.set('redirect_uri',String(cfg.REDIRECT_URI||'https://charmeeck.github.io/vampire-donation-widget/'));
@@ -156,9 +148,76 @@ input{width:100%;padding:11px 12px;border:1px solid #555;border-radius:8px;backg
       auth.searchParams.set('scope','oauth-user-show oauth-donation-index oauth-donation-subscribe oauth-goal-subscribe');
       auth.searchParams.set('state',state);
       auth.searchParams.set('prompt','consent');
-      location.href=auth.toString();
-    }catch(error){
-      status.textContent=error.message||'Не удалось начать подключение DonationAlerts.';
+      location.href=auth.href;
+    }catch(e){status.textContent=e.message||'Не удалось начать подключение.';}
+  });
+
+  $('prepareExternal').addEventListener('click',()=>{
+    try{
+      const link=buildExternalLink();
+      handoffStatus.textContent='Ссылка подготовлена. Скопируй её и открой в обычном браузере на этом компьютере.';
+      externalLink.value=link;
+      externalLink.focus();
+      externalLink.select();
+    }catch(e){handoffStatus.textContent=e.message||'Не удалось подготовить ссылку.';}
+  });
+
+  $('copyExternal').addEventListener('click',async()=>{
+    try{
+      const link=buildExternalLink();
+      try{
+        await navigator.clipboard.writeText(link);
+        handoffStatus.textContent='Ссылка скопирована. Теперь вставь её в адресную строку Chrome или Яндекс Браузера.';
+      }catch(e){
+        externalLink.focus();externalLink.select();
+        handoffStatus.textContent='Не удалось скопировать автоматически. Поле ссылки выделено — нажми Ctrl+C.';
+      }
+    }catch(e){handoffStatus.textContent=e.message||'Не удалось подготовить ссылку.';}
+  });
+
+  $('finishExternal').addEventListener('click',async()=>{
+    const code=codeInput.value.replace(/[^a-f0-9]/gi,'').toUpperCase();
+    if(!/^[A-F0-9]{24}$/.test(code)){
+      handoffStatus.textContent='Код должен содержать 24 символа из цифр и букв A–F. Скопируй его со страницы DonationAlerts.';
+      return;
+    }
+    let worker;
+    try{worker=workerUrl();}catch(e){handoffStatus.textContent=e.message;return;}
+    handoffStatus.textContent='Проверяю одноразовый код…';
+    $('finishExternal').disabled=true;
+    try{
+      const response=await fetch(worker+'/auth-handoff/redeem',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({code})
+      });
+      const raw=await response.text();
+      let data={};
+      try{data=JSON.parse(raw);}catch(e){}
+      if(!response.ok)throw new Error(data.error||data.message||('Worker HTTP '+response.status));
+      if(!data.access_token)throw new Error('В ответе не найден токен DonationAlerts.');
+      const current=Number(data.current),goal=Number(data.goal);
+      if(!Number.isFinite(current)||current<0||!Number.isFinite(goal)||goal<=0)
+        throw new Error('Сохранённые суммы не прошли проверку.');
+
+      const storageOk=writeStore('vampire_access_token',data.access_token);
+      writeStore('vampire_current',current);
+      writeStore('vampire_goal',goal);
+      writeStore('vampire_proxy_url',worker);
+      removeStore('vampire_single_history_ready');
+      removeStore('vampire_single_seen');
+      if(!storageOk)throw new Error('Браузер OBS не разрешил сохранить авторизацию. Перезагрузи источник и повтори подключение.');
+
+      handoffStatus.textContent='Подключение успешно! Аккаунт: '+(data.user_name||'DonationAlerts')+
+        '\nНачальная сумма: '+current.toLocaleString('ru-RU')+' ₽'+
+        '\nЦель: '+goal.toLocaleString('ru-RU')+' ₽'+
+        '\n\nТеперь закрой окно взаимодействия, открой свойства этого же источника OBS и замени URL на основной адрес виджета: https://charmeeck.github.io/vampire-donation-widget/';
+      codeInput.value='';
+    }catch(e){
+      handoffStatus.textContent=(e.message||'Не удалось завершить подключение.')+
+        '\nЕсли код уже использовался или истёк, подготовь новую ссылку и пройди авторизацию ещё раз.';
+    }finally{
+      $('finishExternal').disabled=false;
     }
   });
 })();
