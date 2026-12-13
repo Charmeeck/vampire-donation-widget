@@ -6,7 +6,7 @@ compatibility_flags = ["nodejs_compat"]
 [[d1_databases]]
 binding = "DB"
 database_name = "vampire-donations-db"
-database_id = "PASTE_YOUR_NEW_D1_DATABASE_ID_HERE"
+database_id = "8cdfee3d-e2f9-4782-8b85-faba1014226f"
 migrations_dir = "migrations"
 
 [[durable_objects.bindings]]
