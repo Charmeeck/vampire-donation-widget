@@ -61,20 +61,28 @@ export default {
       if (!env.VAMPIRE_KV) return json({ error: "VAMPIRE_KV binding is not configured" }, 503, origin);
 
       const auth = request.headers.get("Authorization") || "";
-      if (!/^Bearer\\s+\\S+$/i.test(auth)) {
+      if (!/^Bearer\s+\S+$/i.test(auth)) {
         return json({ error: "A DonationAlerts access token is required" }, 401, origin);
       }
 
       try {
         // Validate the token with DonationAlerts before creating a transfer code.
+        const body = await request.json().catch(() => ({}));
         const user = await daUser(request);
+        const current = Number(body.current);
+        const goal = Number(body.goal);
+        if (!Number.isFinite(current) || current < 0 || !Number.isFinite(goal) || goal <= 0) {
+          return json({ error: "Invalid starting amount or goal" }, 400, origin);
+        }
         const bytes = new Uint8Array(12);
         crypto.getRandomValues(bytes);
         const code = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
         const handoff = {
-          accessToken: auth.replace(/^Bearer\\s+/i, ""),
+          accessToken: auth.replace(/^Bearer\s+/i, ""),
           userId: String(user.id),
           userName: user.name || user.code || "DonationAlerts user",
+          current,
+          goal,
           createdAt: new Date().toISOString()
         };
 
@@ -117,7 +125,9 @@ export default {
         return json({
           access_token: saved.accessToken,
           user_id: saved.userId,
-          user_name: saved.userName
+          user_name: saved.userName,
+          current: saved.current,
+          goal: saved.goal
         }, 200, origin);
       } catch (e) {
         return json({ error: e.message || "Handoff redemption failed" }, 400, origin);
