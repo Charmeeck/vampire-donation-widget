@@ -1,0 +1,13 @@
+{
+  "name": "vampire-donationalerts-cloudflare",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "deploy": "npm run db:migrate && wrangler deploy",
+    "dev": "wrangler dev",
+    "db:migrate": "wrangler d1 migrations apply vampire-donations-db --remote"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
