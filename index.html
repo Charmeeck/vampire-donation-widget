@@ -124,7 +124,8 @@ html,body{margin:0;width:1672px;height:941px;background:transparent;overflow:hid
     document.body.appendChild(panel);
     (async()=>{
       try{
-        const handoffProxy=String(callbackState.proxy||CFG.PROXY_URL||'').trim().replace(/\\/+$/,'');
+        let handoffProxy=String(callbackState.proxy||CFG.PROXY_URL||'').trim();
+        while(handoffProxy.endsWith('/'))handoffProxy=handoffProxy.slice(0,-1);
         if(!handoffProxy.startsWith('https://'))throw new Error('В ссылке не найден адрес Cloudflare Worker.');
         const response=await fetch(handoffProxy+'/auth-handoff/create',{
           method:'POST',
