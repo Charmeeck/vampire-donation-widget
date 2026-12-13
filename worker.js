@@ -15,7 +15,8 @@ function json(data, status = 200, origin = "*") {
     status,
     headers: {
       ...corsHeaders(origin),
-      "Content-Type": "application/json; charset=UTF-8"
+      "Content-Type": "application/json; charset=UTF-8",
+      "Cache-Control": "no-store, private"
     }
   });
 }
