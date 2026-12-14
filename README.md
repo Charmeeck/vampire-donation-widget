@@ -2,17 +2,20 @@
 
 OBS-донат-бар с несколькими вариантами подключения DonationAlerts.
 
-## Текущая версия
+## Для стримеров
+
+- **Инструкция по подключению и установке:** https://charmeeck.github.io/vampire-donation-widget/install.html
+- **Панель подключения DonationAlerts:** https://charmeeck.github.io/vampire-donation-widget/admin.html
 
 Старые установки продолжают работать со старой прямой OAuth-схемой и Worker sparkling-rice-c3e1.
 
-Новая серверная схема по образцу «Сумерек» находится в отдельном backend-проекте:
-- Панель подключения: https://charmeeck.github.io/vampire-donation-widget/admin.html
-- Инструкция владельца: docs/VAMPIRE_INSTALL_RU.md
-- Публичный виджет для личной ссылки: https://charmeeck.github.io/vampire-donation-widget/?key=...
+## Для владельца проекта
 
-## Важно
+- Новая серверная схема по образцу «Сумерек».
+- Инструкция по настройке Cloudflare: docs/VAMPIRE_INSTALL_RU.md
+- Worker: vampire-donations
+- D1: vampire-donations-db
 
-Не заменяй существующий Worker sparkling-rice-c3e1 и не меняй старые URL стримеров. Новый backend разворачивается отдельно как vampire-donations, с собственной D1-базой, Durable Object и OAuth-приложением DonationAlerts.
+Не заменяй существующий Worker sparkling-rice-c3e1 и не меняй старые URL стримеров. Новый backend развёрнут отдельно со своей D1-базой, Durable Object и OAuth-приложением DonationAlerts.
 
 Секреты и OAuth-токены никогда не размещаются в GitHub или в OBS.
