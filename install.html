@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Пошаговая инструкция по подключению Vampire Donation Widget «Кровь» к DonationAlerts и OBS.">
+<title>Кровь — инструкция по установке</title>
+<style>
+:root{color-scheme:dark;--bg:#100609;--panel:#260d13;--panel2:#19090e;--line:#71303f;--text:#fff1f3;--muted:#d7adb5;--red:#b5223a;--red2:#76182b;--green:#9fe0c0}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 14px;background:radial-gradient(circle at 50% 0,#4a111d 0,#100609 48%);color:var(--text);font:16px/1.6 system-ui,Segoe UI,sans-serif}
+main{width:min(100%,850px);margin:0 auto}
+header,section,.foot{padding:22px;margin:16px 0;border:1px solid var(--line);border-radius:16px;background:rgba(38,13,19,.96);box-shadow:0 12px 34px #12030866}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2;margin:0 0 10px}
+h2{font-size:21px;margin:0 0 12px}
+h3{font-size:17px;margin:18px 0 6px}
+p{margin:8px 0;color:var(--muted)}
+a{color:#ffb5c1}
+.hero{font-size:17px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.button{display:inline-block;padding:12px 18px;border-radius:10px;background:var(--red);color:white;text-decoration:none;font-weight:750}
+.button.secondary{background:#421521;border:1px solid #874150}
+.step{display:grid;grid-template-columns:38px 1fr;gap:12px;margin:18px 0}
+.num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--red2);font-weight:800}
+.step h3{margin:1px 0 5px}
+ul,ol{padding-left:22px;color:var(--muted)}
+li{margin:6px 0}
+.url{display:block;padding:12px;background:#100609;border:1px solid #71303f;border-radius:9px;color:#ffdce2;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Consolas,monospace}
+.note{padding:13px 15px;border-left:3px solid #c33b53;background:#19090e;border-radius:7px;color:#f3d9de;margin-top:14px}
+.success{color:var(--green)}
+.small{font-size:13px}
+footer{text-align:center;color:#b78a94;padding:12px;font-size:13px}
+@media(max-width:600px){body{padding:12px 9px}header,section,.foot{padding:17px}.step{grid-template-columns:32px 1fr;gap:9px}.num{width:30px;height:30px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>🩸 Vampire Donation Widget «Кровь»</h1>
+  <p class="hero">Подключи свой DonationAlerts и установи готовый донат-бар в OBS. Всё подключение выполняется через обычный браузер — входить в DonationAlerts внутри OBS не нужно.</p>
+  <div class="actions">
+    <a class="button" href="./admin.html">Открыть панель подключения</a>
+  </div>
+</header>
+
+<section>
+  <h2>Перед началом</h2>
+  <ul>
+    <li>На компьютере должны быть установлены OBS Studio и обычный браузер — Chrome, Яндекс Браузер или Firefox.</li>
+    <li>Нужно иметь доступ к своему аккаунту DonationAlerts.</li>
+    <li>Для подключения используй тот браузер, в котором будешь открывать панель управления в дальнейшем.</li>
+  </ul>
+  <div class="note"><b>Важно:</b> не пытайся авторизоваться через окно «Взаимодействовать» в OBS. Панель подключения открывается отдельно, в обычном браузере на компьютере.</div>
+</section>
+
+<section>
+  <h2>Подключение DonationAlerts</h2>
+  <div class="step">
+    <div class="num">1</div>
+    <div><h3>Открой панель подключения</h3><p>Перейди по ссылке в обычном браузере:</p><a class="url" href="./admin.html">https://charmeeck.github.io/vampire-donation-widget/admin.html</a></div>
+  </div>
+  <div class="step">
+    <div class="num">2</div>
+    <div><h3>Укажи суммы и валюту</h3><p>На странице подключения введи:</p><ul><li><b>Начальная / текущая сумма</b> — сколько уже собрано к моменту установки.</li><li><b>Цель сбора</b> — сколько планируешь собрать.</li><li><b>Валюта</b> — выбери валюту, в которой хочешь вести сбор.</li></ul><p>Например: начальная сумма — 3500, цель — 15000, валюта — RUB.</p></div>
+  </div>
+  <div class="step">
+    <div class="num">3</div>
+    <div><h3>Подключи DonationAlerts</h3><p>Нажми «Подключить DonationAlerts». Откроется сайт DonationAlerts.</p><ol><li>Войди именно в свой аккаунт DonationAlerts.</li><li>Выбери доступный тебе способ входа, например VK Play Live, если он отображается.</li><li>Подтверди запрошенные разрешения.</li><li>Дождись автоматического возврата в панель «Кровь».</li></ol><p>Пароль вводи только на официальном сайте DonationAlerts. Никому его не сообщай.</p></div>
+  </div>
+  <div class="step">
+    <div class="num">4</div>
+    <div><h3>Проверь подключение</h3><p>После возврата панель покажет имя аккаунта и статус DonationAlerts. В блоке подключения должна отображаться информация о соединении.</p><p class="success">Если панель открыла раздел «Твоя панель» и показывает подключённый аккаунт, авторизация завершилась.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Установка в OBS</h2>
+  <div class="step">
+    <div class="num">5</div>
+    <div><h3>Скопируй личную ссылку</h3><p>В панели найди раздел «3. Твоя ссылка для OBS» и нажми «Скопировать ссылку». Это персональный адрес именно твоего виджета.</p></div>
+  </div>
+  <div class="step">
+    <div class="num">6</div>
+    <div><h3>Добавь Browser Source в OBS</h3><ol><li>Открой OBS Studio.</li><li>Внизу найди окно «Источники».</li><li>Нажми «+» и выбери «Браузер».</li><li>Назови источник, например «Кровь — DonationAlerts».</li><li>В поле URL вставь скопированную персональную ссылку целиком.</li><li>Убедись, что флажок «Локальный файл» выключен.</li><li>Укажи ширину <b>1672</b> и высоту <b>941</b>.</li><li>Нажми «ОК».</li></ol></div>
+  </div>
+  <div class="step">
+    <div class="num">7</div>
+    <div><h3>Размести виджет на сцене</h3><p>Перемести и масштабируй источник в нужное место на сцене OBS. При необходимости подгони его под оформление своего стрима.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Настройки после установки</h2>
+  <p>Чтобы изменить начальную сумму, цель или валюту, снова открой панель подключения в том же браузере:</p>
+  <a class="url" href="./admin.html">https://charmeeck.github.io/vampire-donation-widget/admin.html</a>
+  <p>В разделе «Твоя панель» измени значения и нажми «Сохранить суммы». Новые параметры будут переданы виджету автоматически.</p>
+  <p>Кнопка «Переподключить DonationAlerts» нужна только при проблемах с приёмом донатов. Не нажимай «Отключить DonationAlerts», если хочешь продолжать пользоваться виджетом.</p>
+</section>
+
+<section>
+  <h2>Проверка работы</h2>
+  <ol>
+    <li>Проверь, что личная ссылка открывает виджет в OBS.</li>
+    <li>Убедись, что начальная сумма и цель отображаются правильно.</li>
+    <li>Сделай тестовое пожертвование.</li>
+    <li>Проверь, что сумма увеличилась и колба заполнилась сильнее.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Если что-то не получается</h2>
+  <h3>Не получается войти в DonationAlerts</h3>
+  <p>Попробуй открыть панель в другом обычном браузере. Вход выполняется не в OBS. Выбери способ авторизации, привязанный к твоему аккаунту.</p>
+  <h3>Панель показывает подключение, но донаты не приходят</h3>
+  <p>Нажми «Переподключить DonationAlerts», подожди несколько секунд и обнови панель. Проверь, что валюта виджета соответствует валюте пожертвования.</p>
+  <h3>В OBS пустое место вместо виджета</h3>
+  <p>Проверь, что скопировал всю персональную ссылку, отключил «Локальный файл» и добавил именно источник «Браузер».</p>
+  <h3>Потерял личную ссылку</h3>
+  <p>Открой панель в том же браузере и скопируй ссылку ещё раз из раздела «Твоя ссылка для OBS».</p>
+</section>
+
+<section class="foot">
+  <h2>Безопасность</h2>
+  <ul>
+    <li>Не публикуй персональную ссылку OBS и не отправляй её посторонним. Она содержит личный ключ твоего виджета.</li>
+    <li>Не сообщай никому пароль DonationAlerts, OAuth-токены и другие коды доступа.</li>
+    <li>Панель управления открывай в своём браузере и не пользуйся чужим компьютером без необходимости.</li>
+  </ul>
+  <div class="actions"><a class="button" href="./admin.html">Перейти к подключению</a><a class="button secondary" href="./">Открыть страницу донат-бара</a></div>
+</section>
+<footer>Vampire Donation Widget «Кровь» · Инструкция для стримеров</footer>
+</main>
+</body>
+</html>
